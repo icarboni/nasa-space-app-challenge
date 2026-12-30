@@ -6,48 +6,63 @@ An interactive 3D orrery of the solar system built for the **[NASA Space Apps Ch
 
 **[✨ Live demo → astron.vercel.app](https://astron.vercel.app/)**
 
-![AstrON screenshot](docs/screenshot.png)
+![The solar system in AstrON, with the planets on their orbits around a glowing Sun](docs/images/overview.webp)
 
 ## Features
 
-- 🌍 **Real-time 3D solar system** rendered with Three.js / React Three Fiber — planets orbit the sun on elliptical paths with textures, rotation, and Saturn's rings
-- 🛰️ **Toggleable layers** for planets, dwarf planets, satellites, and orbit lines
-- ⚡ **Adjustable simulation speed** with a velocity slider
-- 🪐 **Clickable planets** with info cards showing physical and orbital data
-- 🔐 **Authentication** (sign up / sign in / sign out) with Lucia and session cookies
+- 🌞 **Cinematic opening** that starts close to the Sun and pulls back to the whole solar system. Any key, click or scroll skips it
+- 🪐 **Fly to any planet** from the scene or the planet rail, and read its key facts
+- 🎛️ **Live controls** for orbit speed, pause, orbit lines, planets, moons and dwarf planets
+- 🔭 **Sharp close-ups** that load 4K textures only when you visit a planet
+- ⌨️ **Keyboard and touch support**: arrow keys move between planets, Escape goes back, and reduced motion is respected
+- 📱 **Designed for phones** as well as large screens
 - 📡 **REST API** serving celestial-body data validated with Zod
+
+Sizes and distances are compressed so that every planet is visible. They are not to scale.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![The opening, close to the surface of the Sun](docs/images/opening.webp) | ![Earth in close-up, showing Africa](docs/images/earth.webp) |
+| ![Jupiter in close-up, with its cloud bands](docs/images/jupiter.webp) | ![Saturn in close-up, with its rings](docs/images/saturn.webp) |
+
+![Pluto in close-up, with its heart-shaped plain](docs/images/pluto.webp)
+
+<p align="center">
+  <img src="docs/images/phone-overview.webp" width="30%" alt="The solar system on a phone">
+  <img src="docs/images/phone-earth.webp" width="30%" alt="Earth on a phone">
+  <img src="docs/images/phone-saturn.webp" width="30%" alt="Saturn on a phone">
+</p>
 
 ## Tech stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | Next.js 14 (App Router), React 18, TypeScript, Chakra UI, Tailwind CSS |
-| 3D rendering | Three.js, React Three Fiber, Drei |
+| Frontend | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, shadcn/ui |
+| 3D rendering | Three.js, React Three Fiber, Drei, custom GLSL shaders, postprocessing |
 | API | Next.js route handlers, Zod DTO validation |
 | Architecture | Hexagonal (ports & adapters) + DDD building blocks, Inversify DI container |
 | Database | PostgreSQL, Kysely (type-safe queries), Prisma (schema, migrations, seeding) |
-| Auth | Lucia + bcrypt |
 | Testing / CI | Vitest, GitHub Actions |
 | Deployment | Vercel + Vercel Postgres |
 
 ## Architecture
 
-The backend follows a hexagonal architecture organized in bounded contexts (`nasa` for celestial bodies, `auth` for users, `kernel` for shared building blocks):
+The backend follows a hexagonal architecture organized in bounded contexts (`nasa` for celestial bodies, `kernel` for shared building blocks):
 
 ```
 src/app/api/contexts/
 ├── kernel/               # Shared domain primitives
 │   ├── domain/           #   value objects (Uuid, Email, Int, ...), domain errors
 │   └── infrastructure/   #   Kysely config, Prisma schema, migrations, seeders
-├── nasa/
-│   ├── planets/
-│   │   ├── domain/           # Planet aggregate + value objects, repository port
-│   │   ├── application/      # Use cases (PlanetsSearcher)
-│   │   └── infrastructure/   # Kysely repository adapter
-│   ├── satellites/           # same structure
-│   └── stars/                # same structure
-└── auth/
-    └── users/                # UserCreator / UserFinder / UserVerifier use cases
+└── nasa/
+    ├── planets/
+    │   ├── domain/           # Planet aggregate + value objects, repository port
+    │   ├── application/      # Use cases (PlanetsSearcher)
+    │   └── infrastructure/   # Kysely repository adapter
+    ├── satellites/           # same structure
+    └── stars/                # same structure
 ```
 
 - **Domain** entities are framework-free and wrap every field in a value object.
@@ -89,6 +104,10 @@ Open [http://localhost:3000](http://localhost:3000) and explore the solar system
 | `npm run typecheck` | TypeScript type checking |
 
 Continuous integration runs lint, typecheck, tests, and the production build on every push and pull request.
+
+## Image credits
+
+Most planet textures come from [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0). Pluto is based on the New Horizons global mosaic by NASA, Johns Hopkins APL, SwRI, LPI and USGS Astrogeology. The surfaces of Ceres, Haumea, Makemake and Eris are artist's impressions. See the [full list of sources and changes](public/textures/CREDITS.md).
 
 ## Team — `Aventureros al Exoplaneta` 🚀
 
