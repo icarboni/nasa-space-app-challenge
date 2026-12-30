@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "vercel-build": "prisma generate && prisma migrate deploy && prisma db seed && next build"
+    "vercel-build": "prisma generate && if [ -n \"$POSTGRES_URL\" ]; then prisma migrate deploy && prisma db seed; fi && next build"
   },
   "dependencies": {
     "@prisma/client": "^5.20.0",

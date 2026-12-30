@@ -1,6 +1,13 @@
 // Vercel Postgres injects POSTGRES_* variables in production; local
 // development uses the DB_* variables from .env instead.
 const env = {
+  // Without any database settings the app serves its built-in data instead.
+  HAS_DATABASE: Boolean(
+    process.env.POSTGRES_URL ||
+      process.env.POSTGRES_HOST ||
+      process.env.DB_HOSTNAME ||
+      process.env.DB_DATABASE
+  ),
   DB: {
     DB_DIALECT: "postgres",
     DB_DATABASE: process.env.POSTGRES_DATABASE ?? process.env.DB_DATABASE ?? "",

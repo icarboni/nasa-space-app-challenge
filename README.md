@@ -43,9 +43,9 @@ Sizes and distances are compressed so that every planet is visible. They are not
 | 3D rendering | Three.js, React Three Fiber, Drei, custom GLSL shaders, postprocessing |
 | API | Next.js route handlers, Zod DTO validation |
 | Architecture | Hexagonal (ports & adapters) + DDD building blocks, Inversify DI container |
-| Database | PostgreSQL, Kysely (type-safe queries), Prisma (schema, migrations, seeding) |
+| Database (optional) | PostgreSQL, Kysely (type-safe queries), Prisma (schema, migrations, seeding) |
 | Testing / CI | Vitest, GitHub Actions |
-| Deployment | Vercel + Vercel Postgres |
+| Deployment | Vercel |
 
 ## Architecture
 
@@ -60,38 +60,45 @@ src/app/api/contexts/
     ├── planets/
     │   ├── domain/           # Planet aggregate + value objects, repository port
     │   ├── application/      # Use cases (PlanetsSearcher)
-    │   └── infrastructure/   # Kysely repository adapter
+    │   └── infrastructure/   # Kysely and in-memory repository adapters
     ├── satellites/           # same structure
     └── stars/                # same structure
 ```
 
 - **Domain** entities are framework-free and wrap every field in a value object.
 - **Application** use cases depend only on repository *ports* (abstract classes) and return Zod-validated DTOs.
-- **Infrastructure** adapters implement the ports with Kysely; Inversify wires everything together in [`inversify.config.ts`](src/app/inversify.config.ts).
+- **Infrastructure** adapters implement the ports with Kysely, or in memory when no database is configured; Inversify picks one and wires everything together in [`inversify.config.ts`](src/app/inversify.config.ts).
 
 ## Getting started
 
-Requirements: Node.js 20+, Docker.
+Requirements: Node.js 20+.
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Configure environment
-cp .env.example .env
-
-# 3. Start PostgreSQL
-docker compose up -d
-
-# 4. Create schema and seed celestial bodies
-npx prisma migrate deploy
-npx prisma db seed
-
-# 5. Run the app
+npx prisma generate
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and explore the solar system.
+Open [http://localhost:3000](http://localhost:3000) and explore the solar system. No database is needed: without one, the API serves the built-in data that ships with the project.
+
+### With PostgreSQL (optional)
+
+Requires Docker. When database settings are present, the same API reads from PostgreSQL instead.
+
+```bash
+# 1. Configure environment
+cp .env.example .env
+
+# 2. Start PostgreSQL
+docker compose up -d
+
+# 3. Create schema and seed celestial bodies
+npx prisma migrate deploy
+npx prisma db seed
+
+# 4. Run the app
+npm run dev
+```
 
 ## Scripts
 
