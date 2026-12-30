@@ -13,6 +13,7 @@ import { SceneMessage } from "./scene-message";
 import type { Layers, Phase } from "./scene/types";
 import { useMediaQuery } from "./use-media-query";
 import { useSolarData } from "./use-solar-data";
+import { isWebGLUnavailable, probeWebGL } from "./webgl";
 import { Wordmark } from "./wordmark";
 
 const Scene = dynamic(() => import("./scene"), { ssr: false });
@@ -20,13 +21,11 @@ const Scene = dynamic(() => import("./scene"), { ssr: false });
 const INTRO_KEY = "astron-intro-seen";
 const EDITABLE = "input, textarea, select, [role=slider], [role=menu], [role=dialog]";
 
-const supportsWebGL = () => {
-  try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
-  } catch {
-    return false;
-  }
-};
+// A second loss this soon means restarting the scene again won't help.
+const RELAPSE_MS = 60_000;
+const RECOVERY_DELAY_MS = 1_000;
+
+type SceneStatus = "checking" | "running" | "recovering" | "unavailable" | "failed";
 
 const readIntroSeen = () => {
   try {
@@ -49,7 +48,8 @@ export function Observatory() {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const compact = useMediaQuery("(max-width: 767px), (pointer: coarse)");
 
-  const [webgl, setWebgl] = useState<boolean | null>(null);
+  const [scene, setScene] = useState<SceneStatus>("checking");
+  const lastLoss = useRef(-Infinity);
   const [phase, setPhase] = useState<Phase>("loading");
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -63,7 +63,29 @@ export function Observatory() {
   });
   const labels = useRef(new Map<string, HTMLElement>());
 
-  useEffect(() => setWebgl(supportsWebGL()), []);
+  const startScene = useCallback(() => {
+    setPhase("loading");
+    setScene(probeWebGL() ? "running" : "unavailable");
+  }, []);
+  useEffect(startScene, [startScene]);
+  useEffect(() => {
+    if (scene !== "recovering") return;
+    const timer = setTimeout(startScene, RECOVERY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [scene, startScene]);
+
+  const handleSceneError = useCallback(
+    (error: unknown) => setScene(isWebGLUnavailable(error) ? "unavailable" : "failed"),
+    []
+  );
+  const handleContextLost = useCallback(() => {
+    const relapsed = performance.now() - lastLoss.current < RELAPSE_MS;
+    lastLoss.current = performance.now();
+    console.warn("The browser took the graphics context away.");
+    setPhase("loading");
+    setScene(relapsed ? "unavailable" : "recovering");
+  }, []);
+
   useEffect(() => {
     if (reducedMotion) setPlaying(false);
   }, [reducedMotion]);
@@ -115,20 +137,35 @@ export function Observatory() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [phase, selected, neighbour, visible]);
 
-  const sceneFailed = (
-    <SceneMessage title="The 3D view couldn't start">
-      AstrON needs WebGL to draw the solar system. Turn on graphics acceleration
-      in your browser settings, or open this page in another browser.
-    </SceneMessage>
-  );
-
   const ready = phase === "ready";
   const chrome = cn(
     "transition-[opacity,transform] duration-1000 ease-out",
     !ready && "pointer-events-none invisible opacity-0"
   );
 
-  if (webgl === false) return <main className="relative h-dvh">{sceneFailed}</main>;
+  if (scene === "unavailable")
+    return (
+      <main className="relative h-dvh">
+        <SceneMessage title="The 3D view couldn't start" action={{ label: "Try again", onClick: startScene }}>
+          Your browser isn&apos;t letting this page use WebGL, which draws the
+          planets. Try quitting the browser completely and opening it again. If
+          that doesn&apos;t help, check that graphics acceleration is turned on
+          in its settings.
+        </SceneMessage>
+      </main>
+    );
+  if (scene === "failed")
+    return (
+      <main className="relative h-dvh">
+        <SceneMessage
+          title="Something went wrong in the 3D view"
+          action={{ label: "Try again", onClick: () => window.location.reload() }}
+        >
+          The planets stopped drawing because of an unexpected error. Trying
+          again reloads the page.
+        </SceneMessage>
+      </main>
+    );
   if (data.status === "error")
     return (
       <main className="relative h-dvh">
@@ -140,14 +177,14 @@ export function Observatory() {
 
   return (
     <main className="fixed inset-0 overflow-hidden">
-      <SceneBoundary fallback={sceneFailed}>
+      <SceneBoundary onError={handleSceneError}>
         <div
           className={cn(
             "absolute inset-0 touch-none transition-opacity duration-500",
             phase === "loading" && "opacity-0"
           )}
         >
-          {data.status === "ready" && webgl && (
+          {data.status === "ready" && scene === "running" && (
             <Scene
               planets={planets}
               moons={data.moons}
@@ -163,6 +200,7 @@ export function Observatory() {
               onSelect={setSelectedName}
               onReady={handleReady}
               onIntroEnd={endIntro}
+              onContextLost={handleContextLost}
             />
           )}
         </div>

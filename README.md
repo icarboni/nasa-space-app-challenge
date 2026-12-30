@@ -4,7 +4,7 @@
 
 An interactive 3D orrery of the solar system built for the **[NASA Space Apps Challenge 2024](https://www.spaceappschallenge.org/)** ("Create an Orrery Web App that Displays Near-Earth Objects"). Explore planets, dwarf planets, and their satellites in a real-time Three.js scene, with orbital data served from a PostgreSQL database through a clean hexagonal architecture.
 
-**[✨ Live demo → astron.vercel.app](https://astron.vercel.app/)**
+**[✨ Live demo → astron-observatory.vercel.app](https://astron-observatory.vercel.app/)**
 
 ![The solar system in AstrON, with the planets on their orbits around a glowing Sun](docs/images/overview.webp)
 

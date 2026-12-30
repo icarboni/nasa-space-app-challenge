@@ -12,6 +12,7 @@ import type { GetPlanetDto, GetPlanetsDto } from "@/lib/dtos/planets/get/get-pla
 import type { GetSatellitesDto } from "@/lib/dtos/satellite/get/get-satellites-dto";
 import { Body } from "./body";
 import { CameraRig } from "./camera-rig";
+import { ContextGuard } from "./context-guard";
 import { PlanetLabels } from "./planet-labels";
 import { Stars } from "./stars";
 import { Sun } from "./sun";
@@ -33,6 +34,7 @@ interface SceneProps {
   onSelect: (name: string | null) => void;
   onReady: () => void;
   onIntroEnd: () => void;
+  onContextLost: () => void;
 }
 
 export default function Scene({
@@ -50,6 +52,7 @@ export default function Scene({
   onSelect,
   onReady,
   onIntroEnd,
+  onContextLost,
 }: SceneProps) {
   const bodies = useRef(new Map<string, Object3D>());
   const clock = useRef<SceneClock>({ rate: speed });
@@ -101,6 +104,7 @@ export default function Scene({
         reducedMotion={reducedMotion}
         onIntroEnd={onIntroEnd}
       />
+      <ContextGuard onLost={onContextLost} />
       <PlanetLabels planets={planets} bodies={bodies} labels={labels} />
       {phase === "ready" && !degraded && (
         <PerformanceMonitor flipflops={2} onDecline={degrade} />
