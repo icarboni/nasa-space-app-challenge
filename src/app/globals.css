@@ -2,26 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+    color-scheme: dark;
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+    --background: 226 38% 4%;
+    --foreground: 214 26% 94%;
+    --muted: 224 22% 12%;
+    --muted-foreground: 218 14% 70%;
+    --popover: 225 32% 8%;
+    --popover-foreground: 214 26% 94%;
+    --card: 225 32% 8%;
+    --card-foreground: 214 26% 94%;
+    --primary: 205 58% 86%;
+    --primary-foreground: 226 38% 8%;
+    --secondary: 224 22% 14%;
+    --secondary-foreground: 214 26% 94%;
+    --accent: 222 20% 18%;
+    --accent-foreground: 214 26% 96%;
+    --destructive: 354 82% 82%;
+    --destructive-foreground: 226 38% 8%;
+    --border: 220 18% 24%;
+    --input: 219 16% 42%;
+    --ring: 205 58% 86%;
+    --radius: 0.625rem;
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --header-height: 4.5rem;
+    --rail-height: 6rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
