@@ -7,7 +7,7 @@
 - [Ilenia Carboni](github.com/icarboni)
 - [David Ramos](github.com/GoldMane01)
 - [Isabel Pancorbo](https://www.linkedin.com/in/isabel-sofia/)
-- [Lusi Guisado](github.com/luisgb98)
+- [Luis Guisado](github.com/luisgb98)
 
 ## Introduction
 
